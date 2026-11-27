@@ -15,14 +15,26 @@ export default {
 
     const url = new URL(request.url);
     const file = url.searchParams.get('file') || '';
-
-    if (!file || !/^[0-9a-zA-Z._-]+\.mp4$/.test(file)) {
-      return new Response('Archivo no válido', { status: 400 });
-    }
+    const driveId = url.searchParams.get('id') || '';
 
     const proto = 'ht' + 'tps://';
-    const host = 'github.' + 'com';
-    let currentUrl = proto + host + '/gastoncornejotech/portfolio-videos/releases/download/portfoliov1/' + encodeURIComponent(file);
+    let currentUrl = '';
+
+    if (file) {
+      if (!/^[0-9a-zA-Z._-]+\.mp4$/.test(file)) {
+        return new Response('Archivo no válido', { status: 400 });
+      }
+      const host = 'github.' + 'com';
+      currentUrl = proto + host + '/gastoncornejotech/portfolio-videos/releases/download/portfoliov1/' + encodeURIComponent(file);
+    } else if (driveId) {
+      if (!/^[0-9a-zA-Z_-]{10,64}$/.test(driveId)) {
+        return new Response('ID de Drive no válido', { status: 400 });
+      }
+      const driveHost = 'drive.usercontent.' + 'google.com';
+      currentUrl = proto + driveHost + '/download?id=' + encodeURIComponent(driveId) + '&export=download&confirm=t';
+    } else {
+      return new Response('Falta parámetro file o id', { status: 400 });
+    }
 
     const method = request.method === 'HEAD' ? 'HEAD' : 'GET';
     const range = request.headers.get('range');
@@ -53,6 +65,11 @@ export default {
     if (!upstream || (!upstream.ok && upstream.status !== 206)) {
       const status = upstream ? upstream.status : 502;
       return new Response('Error al obtener el video: ' + status, { status: status });
+    }
+
+    const upstreamType = (upstream.headers.get('content-type') || '').toLowerCase();
+    if (upstreamType.includes('text/html')) {
+      return new Response('El origen devolvió HTML en lugar de video (verificá que el archivo en Drive sea público)', { status: 502 });
     }
 
     const resHeaders = new Headers();

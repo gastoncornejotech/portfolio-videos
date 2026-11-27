@@ -648,17 +648,17 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
   <section class="hero">
     <h1>Piezas diseñadas para retener, posicionar y <span class="cursive-highlight">convertir</span></h1>
     <p class="hero-subtitle">
-      Ranking curado de 15 producciones reales. Deslizá el carrusel y tocá cualquier video para reproducirlo al instante.
+      Ranking curado de <span id="heroTotalCount">16</span> producciones reales. Deslizá el carrusel y tocá cualquier video para reproducirlo al instante.
     </p>
   </section>
 
   <div class="filter-bar-wrap">
     <div class="filter-pills" id="filterPills">
-      <button type="button" class="filter-btn active" data-filter="all">Todos <span class="filter-count">15</span></button>
-      <button type="button" class="filter-btn" data-filter="arcohouse">Arcohouse <span class="filter-count">8</span></button>
+      <button type="button" class="filter-btn active" data-filter="all">Todos <span class="filter-count">16</span></button>
+      <button type="button" class="filter-btn" data-filter="arcohouse">Arcohouse <span class="filter-count">9</span></button>
       <button type="button" class="filter-btn" data-filter="valentin">Valentín Ruiz <span class="filter-count">3</span></button>
       <button type="button" class="filter-btn" data-filter="ads">Ads <span class="filter-count">5</span></button>
-      <button type="button" class="filter-btn" data-filter="organico">Orgánico <span class="filter-count">9</span></button>
+      <button type="button" class="filter-btn" data-filter="organico">Orgánico <span class="filter-count">12</span></button>
       <button type="button" class="filter-btn" data-filter="marcas">Salud &amp; Agro <span class="filter-count">3</span></button>
       <button type="button" class="filter-btn" data-filter="cine">Cine &amp; YT <span class="filter-count">1</span></button>
     </div>
@@ -683,7 +683,7 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
     <article class="detail-panel" id="detailPanel">
       <div class="detail-header">
         <span class="client-chip" id="detailClient">Arcohouse · Real Estate</span>
-        <span class="detail-rank" id="detailRank">#01 / 15</span>
+        <span class="detail-rank" id="detailRank">#01 / 16</span>
       </div>
       <h2 class="detail-title" id="detailTitle"></h2>
       <div class="detail-hook">
@@ -889,6 +889,15 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
       hook: "«Así va este proyecto que instalamos hace unos días en Valle de Uco. Esta es la casa de huéspedes y acá está la cocina y el comedor: todo llegó totalmente equipado.»",
       desc: "Recorrido inmersivo por obra instalada en Mendoza destacando terminaciones en eucalipto, porcelanato, grifería y vistas a viñedos hacia un CTA de catálogo.",
       tags: ["House Tour", "Cortes en Movimiento", "B-Roll Detalles", "Conversión"]
+    },
+    {
+      num: "16", id: "1bg-pPqSCPJB0o9rXbNPYOl2oFLXk1cOW", r2File: "",
+      title: "Avances de Obra · Complejo Modular de 5 Bloques en Valle de Uco",
+      client: "Arcohouse", vertical: "Real Estate · Modular", format: "9:16 Avance de Obra", isLandscape: false,
+      categories: ["arcohouse", "organico"],
+      hook: "«Así van los avances de este proyecto que instalamos en Valle de Uco, Mendoza. El complejo cuenta con un bloque de oficinas, baños, casa para huéspedes, casa para el personal y un galpón operativo.»",
+      desc: "Pieza de avance de obra con voz en off, rotulado numerado por bloque (01 a 05) e imágenes de logística e izaje con grúa. Conecta arquitectura modular entre viñedos con una propuesta llave en mano para inversores en Mendoza.",
+      tags: ["Voz en Off", "Rotulado Dinámico", "Izaje y Logística", "Valle de Uco"]
     }
   ];
 
@@ -904,8 +913,24 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
   function getPreviewUrl(id) {
     return PROTO + "drive.google.com/file/d/" + id + "/preview";
   }
-  function getR2Url(file) {
-    return "/api/video?file=" + encodeURIComponent(file);
+  function getVideoUrl(v) {
+    if(v.r2File) return "/api/video?file=" + encodeURIComponent(v.r2File);
+    if(v.id) return "/api/video?id=" + encodeURIComponent(v.id);
+    return "";
+  }
+
+  function syncCounts() {
+    var totalEl = document.getElementById("heroTotalCount");
+    if(totalEl) totalEl.textContent = String(VIDEOS.length);
+    document.querySelectorAll("#filterPills .filter-btn").forEach(function(btn){
+      var f = btn.getAttribute("data-filter");
+      var badge = btn.querySelector(".filter-count");
+      if(!badge) return;
+      var count = f === "all" ? VIDEOS.length : VIDEOS.filter(function(v){
+        return v.categories.indexOf(f) !== -1;
+      }).length;
+      badge.textContent = String(count);
+    });
   }
 
   function formatSec(sec) {
@@ -936,7 +961,7 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
     detailPanel.classList.add("updating");
     setTimeout(function(){
       document.getElementById("detailClient").textContent = v.client + " · " + v.vertical;
-      document.getElementById("detailRank").textContent = "#" + v.num + " / 15";
+      document.getElementById("detailRank").textContent = "#" + v.num + " / " + VIDEOS.length;
       document.getElementById("detailTitle").textContent = v.title;
       document.getElementById("detailHookText").textContent = v.hook;
       document.getElementById("detailDesc").textContent = v.desc;
@@ -1041,7 +1066,7 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
     var wrap = card.querySelector(".custom-video-wrap");
     if(!wrap) return;
 
-    var r2Src = getR2Url(v.r2File);
+    var r2Src = getVideoUrl(v);
     if(trigger) trigger.classList.add("hidden");
     wrap.classList.add("active");
 
@@ -1373,6 +1398,7 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
     });
   }
 
+  syncCounts();
   renderCarousel();
 
   var cv = document.getElementById("bg");
