@@ -891,13 +891,13 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
       tags: ["House Tour", "Cortes en Movimiento", "B-Roll Detalles", "Conversión"]
     },
     {
-      num: "16", id: "1bg-pPqSCPJB0o9rXbNPYOl2oFLXk1cOW", r2File: "",
-      title: "Avances de Obra · Complejo Modular de 5 Bloques en Valle de Uco",
-      client: "Arcohouse", vertical: "Real Estate · Modular", format: "9:16 Avance de Obra", isLandscape: false,
-      categories: ["arcohouse", "organico"],
-      hook: "«Así van los avances de este proyecto que instalamos en Valle de Uco, Mendoza. El complejo cuenta con un bloque de oficinas, baños, casa para huéspedes, casa para el personal y un galpón operativo.»",
-      desc: "Pieza de avance de obra con voz en off, rotulado numerado por bloque (01 a 05) e imágenes de logística e izaje con grúa. Conecta arquitectura modular entre viñedos con una propuesta llave en mano para inversores en Mendoza.",
-      tags: ["Voz en Off", "Rotulado Dinámico", "Izaje y Logística", "Valle de Uco"]
+      num: "16", id: "", r2File: "16-local-pancheria.mp4", thumb: "thumbs/16-local-pancheria.jpg",
+      title: "Transformación de Local en 1 Mes · Obra Good Pancho",
+      client: "Valentín Ruiz", vertical: "Arquitectura Comercial", format: "9:16 Obra & Diseño", isLandscape: false,
+      categories: ["valentin", "organico"],
+      hook: "«Tenemos un mes para transformar este local comercial en este otro.»",
+      desc: "Seguimiento dinámico de obra comercial combinando tomas reales de fachada, pared protagonista con patrón irregular de cerámicos 9x9, cielorraso retroiluminado y comparación directa contra renders 3D.",
+      tags: ["Antes vs. Render 3D", "Ritmo Dinámico", "Arquitectura Comercial", "Retención"]
     }
   ];
 
@@ -907,8 +907,9 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
   var dotsEl = document.getElementById("carouselDots");
   var detailPanel = document.getElementById("detailPanel");
 
-  function getThumbUrl(id) {
-    return PROTO + "drive.google.com/thumbnail?id=" + id + "&sz=w800";
+  function getThumbUrl(v) {
+    if(v.thumb) return v.thumb;
+    return v.id ? (PROTO + "drive.google.com/thumbnail?id=" + v.id + "&sz=w800") : "";
   }
   function getPreviewUrl(id) {
     return PROTO + "drive.google.com/file/d/" + id + "/preview";
@@ -1198,7 +1199,7 @@ html.light-theme .wa-cta-btn { color: #ffffff; }
     return (
       '<article class="carousel-card' + (v.isLandscape ? ' is-landscape' : '') + (domIdx === cloneCount ? ' is-active' : '') + '" data-idx="' + realIdx + '" data-dom-idx="' + domIdx + '"' + (isClone ? ' data-clone="1"' : '') + '>' +
         '<div class="slide-media">' +
-          '<img class="slide-thumb" src="' + getThumbUrl(v.id) + '" alt="' + v.title.replace(/"/g, "") + '" loading="lazy" onerror="this.style.display=\'none\'">' +
+          '<img class="slide-thumb" src="' + getThumbUrl(v) + '" alt="' + v.title.replace(/"/g, "") + '" loading="lazy" onerror="this.style.display=\'none\'">' +
           '<div class="slide-gradient"></div>' +
           '<div class="slide-top-badges">' +
             '<span class="rank-badge">#' + v.num + '</span>' +
